@@ -6,7 +6,7 @@
 <title>Four-Line Handwriting Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=ABeeZee&family=Andika:wght@400;700&family=Comic+Neue:wght@400;700&family=Tiro+Devanagari+Hindi&family=Edu+NSW+ACT+Foundation:wght@400..700&family=Edu+SA+Beginner:wght@400..700&family=Patrick+Hand&family=Playpen+Sans:wght@400;700&family=Schoolbell&family=Short+Stack&family=Mali:wght@400;700&family=Delius&family=Didact+Gothic&family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee&family=Andika:wght@400;700&family=Comic+Neue:wght@400;700&family=Tiro+Devanagari+Hindi&family=Edu+NSW+ACT+Foundation:wght@400..700&family=Edu+SA+Beginner:wght@400..700&family=Patrick+Hand&family=Playpen+Sans:wght@400;700&family=Schoolbell&family=Didact+Gothic&family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --red:#e0473e;
@@ -457,9 +457,6 @@
     patrick:    { css: '"Patrick Hand"' + FALLBACK },
     schoolbell: { css: '"Schoolbell"' + FALLBACK },
     // four-line: neat kid print, straight-armed y and hooked g like school copybooks
-    mali:       { css: '"Mali"' + FALLBACK },
-    shortstack: { css: '"Short Stack"' + FALLBACK },
-    delius:     { css: '"Delius"' + FALLBACK },
     didact:     { css: '"Didact Gothic"' + FALLBACK },   // drawn for children learning to write: ball-and-stick a, g, y
     comfortaa:  { css: '"Comfortaa"' + FALLBACK }
   };
@@ -467,14 +464,9 @@
   /* four-line gets the kid-handwriting faces; ruled and math boxes keep the original list */
   var FONT_LISTS = {
     fourline: '<option value="didact" selected>Didact Gothic (school print)</option>' +
+              '<option value="playpen">Playpen Sans (hooked y)</option>' +
               '<option value="abeezee">ABeeZee (early reader)</option>' +
-              '<option value="comfortaa">Comfortaa (round)</option>' +
-              '<option value="andika">Andika</option>' +
-              '<option value="comic">Comic Neue</option>' +
-              '<option value="mali">Mali</option>' +
-              '<option value="shortstack">Short Stack</option>' +
-              '<option value="patrick">Patrick Hand</option>' +
-              '<option value="delius">Delius</option>'
+              '<option value="comfortaa">Comfortaa (round)</option>'
   };
   FONT_LISTS.other = document.getElementById('font').innerHTML;
   var fontPick = {};   // last font chosen per list, so switching paper back restores it
@@ -612,6 +604,7 @@
     g.className = 'group';
     if (row.src != null) g.dataset.src = row.src;   // clickable: edits that input line
     if (row.date) g.dataset.date = '';
+    g._args = [row, geo, fontCss, fontSize];   // so typing can redraw this row
     if (!row.text && row.src == null && !row.date) return g;   // editable rows keep an svg to type into
 
     var svg = svgNS('svg');
@@ -1067,6 +1060,14 @@
     input.style.fontSize = (texts[0] ? +texts[0].getAttribute('font-size') : current.fontSize) + 'mm';
     if (!isNum) input.style.paddingLeft = (isDate ? DATE_X : TEXT_X) + 'mm';
     function mirror(){
+      if (!isNum && !isDate){
+        /* letters are drawn one by one, so redraw the whole row as it is typed */
+        var r = g._args, row = Object.assign({}, r[0], { text: ulWords(input.value) });
+        var svg = makeGroup(row, r[1], r[2], r[3]).querySelector('svg');
+        var old = g.querySelector('svg');
+        if (old && svg) g.replaceChild(svg, old);
+        return;
+      }
       texts.forEach(function(t){ t.textContent = input.value; });
       if (isNum && texts[0]){
         texts[0].setAttribute('font-size', numSize(input.value));
