@@ -266,7 +266,7 @@
   .sheet.ruled .body::after{
     content:'';display:block;height:var(--lw-blue);background:var(--blue);
   }
-  .sheet text, .group .edit{font-weight:var(--weight, 400);word-spacing:0.15em;font-variant-ligatures:none}   /* keep WORD_SPACE in step; kids copy each letter, so no joined ft/fi */
+  .sheet text, .group .edit{font-weight:var(--weight, 400);word-spacing:0.4em;font-variant-ligatures:none}   /* keep WORD_SPACE in step; kids copy each letter, so no joined ft/fi */
   .group[data-src], .group[data-date]{cursor:text}
   .group .edit.num{
     right:auto;
@@ -435,7 +435,7 @@
   var NUM_W = NUM_X - 1;                       // room for them
   var DATE_X = 2;                              // the date starts in the margin, left of the red rule
   var BODY_GAP = 4;                            // clearance above the first ruled group
-  var WORD_SPACE = 0.15;                       // extra gap between words, in em (matches the CSS word-spacing)
+  var WORD_SPACE = 0.4;                        // extra gap between words, in em (matches the CSS word-spacing)
   var TEXT_K = 1 / 1.5;                        // letter scale on every paper: 1.5x the words per line
   var GAP_RATIO = 1.75;                        // blank gap between groups, in units of u
 
